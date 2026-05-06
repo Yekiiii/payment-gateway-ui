@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SoluLab Payment Gateway Assignment
 
-## Getting Started
+This project implements a full payment gateway UI simulation using Next.js (App Router) and TypeScript, without any third-party payment SDK.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js App Router
+- TypeScript
+- Zustand for global state management
+- Tailwind CSS
+
+## Features Implemented
+
+- Real-time payment form validation with field-level errors
+- Card number auto-formatting (`#### #### #### ####`) and card type detection (Visa, Mastercard, Amex)
+- Expiry validation against past dates
+- CVV validation (3 digits, 4 for Amex)
+- Amount with INR/USD currency support
+- Live payment card preview
+- Full payment lifecycle: `Idle -> Processing -> Success | Failed | Timeout`
+- Mock gateway route at `app/api/pay/route.ts` with weighted outcomes:
+  - Success: ~60%
+  - Failed: ~25%
+  - Timeout response after 8 seconds: ~15%
+- Frontend timeout handling using `AbortController` with 6-second cutoff
+- Retry support up to 3 attempts per transaction
+- Idempotent retry flow using the same `transactionId` per transaction (`crypto.randomUUID()`)
+- Persistent transaction history via localStorage (through Zustand persist middleware)
+- Clickable transaction history with transaction details panel
+- Basic accessibility support:
+  - Visible labels
+  - `aria-describedby` wiring for errors
+  - Focus management on result state changes
+
+## Project Structure
+
+- `app/` - app router pages and API route
+- `components/` - UI components split by responsibility
+- `hooks/` - custom hooks for form state handling
+- `store/` - Zustand global store
+- `types/` - TypeScript models/interfaces
+- `utils/` - formatting, validation, and API helpers
+
+## Setup Instructions
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Run development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Assumptions
 
-## Learn More
+- Card number length is validated to 16 digits as per assignment example formatting.
+- Timeout behavior is handled on the frontend via abort at 6 seconds, even though server timeout response arrives at 8 seconds.
+- Retry attempts are tracked per transaction and same transaction ID is reused until success or max retry reached.
 
-To learn more about Next.js, take a look at the following resources:
+## Improvements With More Time
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Add unit tests for validation and utility functions.
+- Add integration tests for payment lifecycle and retry behavior.
+- Improve card number validation with Luhn algorithm.
+- Add optimistic UI skeletons and micro-interactions for better slow-network UX.
+- Add filters/search for transaction history.
